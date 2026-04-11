@@ -8,7 +8,7 @@
     "lint:fix": "eslint src/ --fix",
     "format": "prettier --write .",
     "format:fix": "prettier --write . --fix",
-    "dev": "vite",
+    "dev": "node api.js && vite",
     "build": "vite build",
     "preview": "vite preview",
     "storybook": "start-storybook -p 6006",

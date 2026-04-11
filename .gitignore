@@ -26,7 +26,6 @@ yarn-debug.log*
 yarn-error.log*
 yarn.lock
 /.idea
-.vscode/settings.json
 INTERNAL.md
 RULES.md
 firebase-debug.log
