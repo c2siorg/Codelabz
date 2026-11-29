@@ -168,10 +168,10 @@ const ImageDrawer = ({ onClose, visible, owner, tutorial_id, imageURLs }) => {
         </Grid>
         {imageURLs &&
           imageURLs.length > 0 &&
-          imageURLs.map((image, i) => (
-            <Grid className="mb-24" key={i}>
+          imageURLs.map(image => (
+            <Grid className="mb-24" key={image.url || image.name}>
               <Grid xs={24} md={8}>
-                <img src={image.url} alt="" />
+                <img src={image.url} alt={image.name || "Tutorial image"} />
               </Grid>
               <Grid xs={24} md={16} className="pl-8" style={{}}>
                 <h4 className="pb-8">{image.name}</h4>

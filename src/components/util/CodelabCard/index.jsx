@@ -17,7 +17,8 @@ const CardComponent = ({
   tags = "#css #webdev #beginners #html",
   profilePic = "demoperson4.jpeg",
   org = false,
-  background = "white"
+  background = "white",
+  name = "Demo Name"
 }) => {
   const classes = useStyles();
   const [logoPath, setLogoPath] = React.useState("");
@@ -56,7 +57,7 @@ const CardComponent = ({
                       src={
                         require(`../../../assets/images/${profilePic}`).default
                       }
-                      alt=""
+                      alt={name ? `${name}'s profile picture` : ""}
                       height="20rem"
                       width="20rem"
                       className={classes.personImg}
@@ -66,7 +67,7 @@ const CardComponent = ({
               ) : (
                 <img
                   src={require(`../../../assets/images/${profilePic}`).default}
-                  alt=""
+                  alt={name ? `${name}'s avatar` : ""}
                   className={classes.avatar}
                 />
               )}
@@ -75,11 +76,10 @@ const CardComponent = ({
           title={
             org ? (
               <Typography variant="body">
-                Demo Name {<span style={{ color: "#7D7C7D" }}>for</span>}{" "}
-                ScoreLabz
+                {name} {<span style={{ color: "#7D7C7D" }}>for</span>} ScoreLabz
               </Typography>
             ) : (
-              <Typography variant="body">Demo Name</Typography>
+              <Typography variant="body">{name}</Typography>
             )
           }
           subheader="May25,2021(3 days ago)"
@@ -194,6 +194,7 @@ CardComponent.propTypes = {
   tags: PropTypes.string,
   profilePic: PropTypes.string,
   org: PropTypes.bool,
-  background: PropTypes.string
+  background: PropTypes.string,
+  name: PropTypes.string
 };
 export default CardComponent;
