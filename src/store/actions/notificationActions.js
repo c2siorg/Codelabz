@@ -51,6 +51,7 @@ export const subscribeToNotifications = uid => (firebase, dispatch) => {
     notificationUnsubscribe = db
       .collection("cl_notifications")
       .where("recipient_uid", "==", uid)
+      .orderBy("createdAt", "desc")
       .limit(50)
       .onSnapshot(
         snapshot => {
