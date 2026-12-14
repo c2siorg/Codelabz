@@ -38,12 +38,17 @@ const AddOrgUserModal = ({ currentOrgHandle }) => {
   const firebase = useFirebase();
 
   useEffect(() => {
-    setUsers([]);
-    firebase.ref(`cl_user_handle/`).on("value", snapshot => {
+    const userHandlesRef = firebase.ref("cl_user_handle");
+    const handleSnapshot = snapshot => {
+      const availableUsers = [];
       snapshot.forEach(snap => {
-        setUsers(prev => [...prev, { title: snap.key, value: snap.key }]);
+        availableUsers.push({ title: snap.key, value: snap.key });
       });
-    });
+      setUsers(availableUsers);
+    };
+
+    userHandlesRef.on("value", handleSnapshot);
+    return () => userHandlesRef.off("value", handleSnapshot);
   }, [firebase]);
 
   const userProps = useSelector(({ org: { user } }) => user);
