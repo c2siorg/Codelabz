@@ -46,7 +46,8 @@ exports.resendVerificationEmailHandler = async request => {
     return console.log(`Verification email sent to ${email}`);
   } catch (error) {
     console.log(error);
-    throw new HttpsError("invalid-argument", error.message, error);
+    if (error instanceof HttpsError) throw error;
+    throw new HttpsError("internal", "Unable to resend verification email.");
   }
 };
 
@@ -94,6 +95,7 @@ exports.sendPasswordUpdateEmailHandler = async request => {
     return console.log("Password update email sent");
   } catch (error) {
     console.log(error.message);
-    throw new HttpsError("aborted", error.message, error);
+    if (error instanceof HttpsError) throw error;
+    throw new HttpsError("internal", "Unable to send password update email.");
   }
 };
