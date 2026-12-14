@@ -37,29 +37,40 @@ exports.addOrgUserHandler = async event => {
      */
     const removedUser = _.difference(previousUsersList, newUsersList);
 
-    if (addedUser.length > 0) {
-      await db
+    const addedUpdates = addedUser.map(userId =>
+      db
         .collection("cl_user")
-        .doc(addedUser[0])
+        .doc(userId)
         .update({
           organizations: FieldValue.arrayUnion(event.params.org_handle)
-        });
-      return console.log(
-        `user [${addedUser[0]}] successfully updated. Added [${event.params.org_handle}] to organizations.`
-      );
-    } else if (removedUser.length > 0) {
-      await db
+        })
+        .then(() =>
+          console.log(
+            `user [${userId}] successfully updated. Added [${event.params.org_handle}] to organizations.`
+          )
+        )
+    );
+    const removedUpdates = removedUser.map(userId =>
+      db
         .collection("cl_user")
-        .doc(removedUser[0])
+        .doc(userId)
         .update({
           organizations: FieldValue.arrayRemove(event.params.org_handle)
-        });
-      return console.log(
-        `user [${removedUser[0]}] successfully updated. Removed [${event.params.org_handle}] from organizations.`
-      );
-    } else {
-      return console.log(`No new added users or removed users`);
+        })
+        .then(() =>
+          console.log(
+            `user [${userId}] successfully updated. Removed [${event.params.org_handle}] from organizations.`
+          )
+        )
+    );
+
+    const membershipUpdates = [...addedUpdates, ...removedUpdates];
+    if (membershipUpdates.length === 0) {
+      return console.log("No new added users or removed users");
     }
+
+    await Promise.all(membershipUpdates);
+    return console.log(`Updated ${membershipUpdates.length} organization users`);
   } catch (e) {
     return console.log(e);
   }
