@@ -62,40 +62,42 @@ const ProfileView = () => {
   );
 
   useEffect(() => {
+    const targetUid = profileData?.uid;
+    if (!targetUid) {
+      setFollowers([]);
+      setTargetUserFollowing(0);
+      return;
+    }
+
     const unsubscribe = db
       .collection("cl_user")
-      .doc(profileData?.uid)
+      .doc(targetUid)
       .onSnapshot(snap => {
-        const data = snap.data();
-        setFollowers(data?.followers);
+        const data = snap.exists ? snap.data() : {};
+        setFollowers(data.followers || []);
+        setTargetUserFollowing(data.following || 0);
       });
 
     return () => unsubscribe();
-  }, [profileData, db]);
+  }, [profileData?.uid, db]);
 
   useEffect(() => {
+    const currentUid = currentProfileData?.uid;
+    if (!currentUid) {
+      setFollowing([]);
+      return;
+    }
+
     const unsubscribe = db
       .collection("cl_user")
-      .doc(profileData?.uid)
+      .doc(currentUid)
       .onSnapshot(snap => {
-        const data = snap.data();
-        setTargetUserFollowing(data?.following);
+        const data = snap.exists ? snap.data() : {};
+        setFollowing(data.following || []);
       });
 
     return () => unsubscribe();
-  }, [profileData, db]);
-
-  useEffect(() => {
-    const unsubscribe = db
-      .collection("cl_user")
-      .doc(currentProfileData?.uid)
-      .onSnapshot(snap => {
-        const data = snap.data();
-        setFollowing(data?.following);
-      });
-
-    return () => unsubscribe();
-  }, [currentProfileData, db]);
+  }, [currentProfileData?.uid, db]);
   const checkAvailable = data => {
     return !!(data && data.length > 0);
   };
