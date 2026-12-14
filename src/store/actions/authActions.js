@@ -67,15 +67,25 @@ export const signInWithProviderID =
       dispatch({ type: actions.SIGN_IN_SUCCESS });
     } catch (e) {
       if (e.code === "auth/account-exists-with-different-credential") {
-        const methods = await firebase
-          .auth()
-          .fetchSignInMethodsForEmail(e.email);
-        dispatch({
-          type: actions.SIGN_IN_FAIL,
-          payload: `You already have an account created using ${methods.join(
-            ", "
-          )}. Log in with ${methods.join(", ")} to continue.`
-        });
+        const email = _.get(e, "customData.email") || e.email;
+        if (!email) {
+          dispatch({ type: actions.SIGN_IN_FAIL, payload: e });
+          return;
+        }
+
+        try {
+          const methods = await firebase
+            .auth()
+            .fetchSignInMethodsForEmail(email);
+          dispatch({
+            type: actions.SIGN_IN_FAIL,
+            payload: `You already have an account created using ${methods.join(
+              ", "
+            )}. Log in with ${methods.join(", ")} to continue.`
+          });
+        } catch (lookupError) {
+          dispatch({ type: actions.SIGN_IN_FAIL, payload: lookupError });
+        }
       } else {
         dispatch({ type: actions.SIGN_IN_FAIL, payload: e });
       }
