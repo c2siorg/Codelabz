@@ -26,7 +26,10 @@ if (firebase.messaging.isSupported()) {
       body: payload.notification.body,
       icon:
         "https://www.gstatic.com/mobilesdk/160503_mobilesdk/logo/2x/firebase_28dp.png",
-      image: payload.notification.image
+      image: payload.notification.image,
+      data: {
+        url: payload.data?.url || payload.fcmOptions?.link || "/"
+      }
     };
 
     const promiseChain = clients
@@ -50,3 +53,34 @@ if (firebase.messaging.isSupported()) {
     return promiseChain;
   });
 }
+
+self.addEventListener("notificationclick", event => {
+  const requestedUrl = new URL(
+    event.notification.data?.url || "/",
+    self.location.origin
+  );
+  const targetUrl =
+    requestedUrl.origin === self.location.origin
+      ? requestedUrl.href
+      : self.location.origin;
+
+  event.notification.close();
+  event.waitUntil(
+    clients
+      .matchAll({ type: "window", includeUncontrolled: true })
+      .then(windowClients => {
+        const appWindow = windowClients.find(
+          windowClient =>
+            new URL(windowClient.url).origin === self.location.origin
+        );
+
+        if (appWindow) {
+          return appWindow
+            .navigate(targetUrl)
+            .then(() => appWindow.focus());
+        }
+
+        return clients.openWindow(targetUrl);
+      })
+  );
+});
